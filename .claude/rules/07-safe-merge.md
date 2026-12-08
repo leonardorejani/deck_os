@@ -1,23 +1,14 @@
 # Safe Merge — double gate + `mergeStateStatus: CLEAN`
 
 Operational invariant of Deck. Loaded in every session that runs
-`gh pr merge`. Origin: a recurring incident where an agent merged a PR with a
-failing check because it trusted `mergeable` without checking `mergeStateStatus`.
-Classified as serious.
+`gh pr merge`.
+
+Origem do incidente, tabela completa de estados do merge e descrição dos dois portões: `.claude/references/merge-seguro-detalhes.md` (abrir ao investigar merge bloqueado).
 
 ## Founding principle
 
 **Merge a PR ONLY when `mergeStateStatus === "CLEAN"`.** `mergeable ===
-"MERGEABLE"` alone is INSUFFICIENT — they report different concepts.
-
-| Field | Meaning | Sufficient? |
-|---|---|---|
-| `mergeable: MERGEABLE` | No file conflict | ❌ NO |
-| `mergeStateStatus: CLEAN` | All checks passed, zero visible failure | ✅ YES |
-| `UNSTABLE` | Mergeable but a check is visibly failing | ❌ |
-| `BLOCKED` | Branch protection / missing approval | ❌ |
-| `BEHIND` | Rebase needed | ❌ |
-| `DIRTY` | Active conflict | ❌ |
+"MERGEABLE"` alone is INSUFFICIENT (no file conflict is not the same as all checks passed). `UNSTABLE`, `BLOCKED`, `BEHIND` and `DIRTY` all block the merge.
 
 ## Mandatory canonical wrapper
 
@@ -37,15 +28,7 @@ state is provably OK.
 
 ## Double gate (who decides the merge)
 
-### Gate 1 — executor (local Claude Code session)
-
-Investigates, implements, opens the PR. Local smoke green before the push.
-
-### Gate 2 — reviewer (Claude AI review in the GitHub Action)
-
-Posts an informational verdict: status + layers + findings + caveats +
-recommendation. **Branch protection does not block the merge — the verdict is
-input, not authorization.**
+Gate 1 is the executor (local session: investigates, implements, opens the PR, local smoke green before the push). Gate 2 is the Claude AI review in the GitHub Action, whose verdict is informational: **branch protection does not block the merge, the verdict is input, not authorization.**
 
 ### Final decision by tier
 

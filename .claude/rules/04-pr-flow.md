@@ -2,6 +2,8 @@
 
 Every merge into `main` goes through a PR. No exceptions, even for a typo.
 
+Template do PR (campos a preencher) e critérios de `request-changes` da auto-revisão: `.claude/references/pr-revisao-e-template.md` (abrir ao preencher a descrição do PR).
+
 ## Before opening the PR
 
 1. **Branch:** `feat/<description>`, `fix/<description>`, `refactor/<description>`, `docs/<description>`, `chore/<description>`
@@ -11,25 +13,11 @@ Every merge into `main` goes through a PR. No exceptions, even for a typo.
 5. **Equalization:** check `.claude/rules/02-pipeline-equalization.md` — were all the required layers touched?
 6. **Smoke test:** if you changed the behavior of a critical feature, simulate the end-to-end flow with realistic data before opening the PR.
 
-## PR template
-
-`.github/PULL_REQUEST_TEMPLATE.md` is mandatory. Always fill in:
-
-- **Touched layers** (list of layers from `02-pipeline-equalization.md`)
-- **Smoke test run** (which one, result)
-- **Breaks contract with a neighboring module?** (layers that need to produce the same result)
-- **Catalog a lesson?** (reference to the `docs/lessons/L-XXX-*.md` created)
+`.github/PULL_REQUEST_TEMPLATE.md` is mandatory: fill in every field.
 
 ## Review
 
-- **Auto-review** runs via the GitHub Action `pr-auto-review.yml` (heuristic + Claude Code review of the diff)
-- **Human approval:** the maintainer via CODEOWNERS. Merge follows `.claude/rules/07-safe-merge.md` (double gate + `mergeStateStatus CLEAN`)
-- Auto-review can flag `request-changes` if it detects:
-  - Behavior change without a corresponding test
-  - Invariant violation (`.claude/rules/01-invariants.md`)
-  - Critical business rule changed without updating the canonical doc
-  - New contract (tool/endpoint/schema) without a complete definition
-  - A layer touching a neighboring module without ratifying it at the neighbor's callsite
+Auto-review runs via `pr-auto-review.yml`. Human approval is the maintainer via CODEOWNERS. Merge follows `.claude/rules/07-safe-merge.md` (double gate + `mergeStateStatus CLEAN`).
 
 ## Merge
 
