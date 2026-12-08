@@ -71,7 +71,9 @@ export default async function (h) {
   await p.click('.comp-c [data-mes-c="-1"]'); await h.dormir(500);
   h.ok(await titulo() === inicial && await p.evaluate(() => !!document.querySelector('.mes-c .sb-dia.hoje')), 'C: a seta para a esquerda volta ao mês de hoje');
   /* o mês com 6 semanas (agosto de 2026 começa num sábado) cabe, com os pontinhos */
-  for (let i = 0; i < 3; i++) { await p.click('.comp-c [data-mes-c="-1"]'); await h.dormir(250) }
+  /* mês fixo (agosto de 2026): os cliques saem da data de hoje, senão o teste só passa nos meses em que "3 atrás" cai em agosto */
+  const passos = await p.evaluate(() => { const d = new Date(); return (d.getFullYear() * 12 + d.getMonth()) - (2026 * 12 + 7) });
+  for (let i = 0; i < Math.abs(passos); i++) { await p.click(`.comp-c [data-mes-c="${passos > 0 ? -1 : 1}"]`); await h.dormir(250) }
   await h.dormir(600);
   const seis = await p.evaluate(() => { const g = document.querySelector('.mes-c .sb-grade'), ultimo = [...g.querySelectorAll('.sb-dia')].pop().getBoundingClientRect(); return { titulo: document.querySelector('.mes-c h2').textContent, linhas: getComputedStyle(g).gridTemplateRows.split(' ').length, fundo: ultimo.bottom, dias: g.querySelectorAll('.sb-dia').length } });
   h.ok(seis.linhas === 6 && seis.fundo <= 409, `C: um mês de 6 semanas cabe sem passar da área segura (${seis.titulo}, ${seis.linhas} linhas, o último dia termina em ${Math.round(seis.fundo)})`);
