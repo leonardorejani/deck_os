@@ -5,30 +5,11 @@ Every **functional** change (code that alters runtime behavior) MUST carry
 **before merge**. "The code is correct" (reading it, the logic, a green
 type-check) is NOT proof that it works.
 
-## Why
-
-It's the 3rd leg of the Deck empirical tripod:
-
-| Leg | Guards | When | Where |
-|-----|--------|------|-------|
-| Analysis before execution | INPUT (read what exists before touching it) | before touching | SKILL Phase 0 / `02-pipeline-equalization.md` |
-| Epistemic Hierarchy (P1>P5) | VERDICT (reported symptom > inference) | at conclusion | `03-epistemic-hierarchy.md` |
-| **Empirical Proof Before Merge** | **RESULT (prove it runs)** | **before merge** | this rule |
-
-Without empirical proof, "it works" is a hypothesis (P4/P5 — code/inference). A
-production bug is expensive; proving it beforehand takes minutes. The hierarchy
-(`03`) says inference doesn't refute a symptom; EPP closes the loop by requiring
-that the "fixed it" claim come from P1/P2/P3 (tested symptom, log, real state),
-not P4/P5.
+O tripé empírico, a lista completa do que conta como prova e a catalogação: `.claude/references/prova-empirica-detalhes.md` (abrir ao montar a seção de prova do PR).
 
 ## What counts as proof (P1/P2/P3)
 
-- **Real command output** against real data: the CLI/app running and the return pasted in.
-- **Service/platform log** showing the behavior (the log line that proves it).
-- **Database query** (read-only) showing the real state before/after.
-- **Scenario test** that reproduces the original bug + proves the fix.
-- **E2E smoke** of the change running in a real environment (staging/preview/prod/a real local one).
-- **Screenshot/recording** when the effect is visual and there's no equivalent log.
+Real command output against real data, a service log line that shows the behavior, a read-only database query showing the state before and after, a scenario test that reproduces the original bug and proves the fix, an E2E smoke in a real environment (staging, preview, prod or a real local one), or a screenshot or recording when the effect is visual.
 
 What does NOT count: "the code looks correct", "the logic is right", "should
 work", "the type-check passed", "the build compiled" (compiling != working).
@@ -65,15 +46,3 @@ A functional PR MUST have `## EMPIRICAL VALIDATION (real environment)` with:
 - ❌ EMPIRICAL VALIDATION section with an empty placeholder or a future promise
 - ✅ "Ran `<command>` in `<environment>` → `<output pasted in>`. The bug scenario
   no longer reproduces (before: `<X>`, now: `<Y>`)."
-
-## Catalysis
-
-When EPP catches a "works in my head" that would have become a bug, catalyze it
-in `docs/lessons/L-XXX-*.md` + an entry in `REVIEW.md §2.X`. The proof — not
-reading the code — is what gives confidence to merge.
-
-## Refs
-
-- `REVIEW.md` §2.X (canonical principle) + §3.1 (critical merge criterion).
-- `CLAUDE.md` — "Empirical proof before merge (summary)" section.
-- Tripod: `03-epistemic-hierarchy.md` (verdict) + analysis before execution (input).

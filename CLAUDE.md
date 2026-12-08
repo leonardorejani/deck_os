@@ -22,6 +22,20 @@ Bluetooth, build, instalação e renovação). Falta o teste de ponta a ponta no
 | Triaging an issue? | `.claude/rules/09-issue-triage.md` |
 | Chronological history | `git log` |
 
+### References (carregam só quando abertas)
+
+| File | Open when |
+|---|---|
+| `.claude/references/arquitetura.md` | Mexer em `ios/`, `mac/`, `painel/` ou `helpers/` (fases 6 a 8, Bluetooth, WhatsApp QR, Bancada) |
+| `.claude/references/pipeline-sequencias.md` | Adicionar entidade nova ou mudar fluxo crítico |
+| `.claude/references/hierarquia-epistemica-exemplos.md` | Investigar bug reportado, código contradizendo o que o Leonardo viu |
+| `.claude/references/pr-revisao-e-template.md` | Preencher a descrição do PR, ler o veredito da auto-revisão |
+| `.claude/references/merge-seguro-detalhes.md` | Merge bloqueado (`UNSTABLE`, `BLOCKED`, `BEHIND`, `DIRTY`) ou dúvida de quem dispara o merge |
+| `.claude/references/prova-empirica-detalhes.md` | Montar a seção `## EMPIRICAL VALIDATION` do PR |
+| `.claude/references/catalogacao-modelos.md` | Criar lição em `docs/lessons/` ou caso em `docs/reference-cases/` |
+| `.claude/references/workstreams-estrutura.md` | Criar ou conduzir workstream em `.planning/workstreams/` |
+| `.claude/references/triagem-de-issues-detalhes.md` | Mexer no workflow de triagem de issues |
+
 > This table is the **equalization of CLAUDE.md**: every rule in `.claude/rules/`
 > has a pointer here. A rule without a pointer = invisible to anyone reading only CLAUDE.md.
 > The `validate-claude-md-sync` validator breaks CI if anything desyncs.
@@ -42,35 +56,18 @@ Bluetooth, build, instalação e renovação). Falta o teste de ponta a ponta no
   com a página, fluxo de pareamento, `X-Deck-Codigo-Novo`), testado no Mac e no Linux. `ios/App` é o SwiftUI e a
   WKWebView, `ios/Web` a ponte (`window.DeckCanal`) e as telas de pareamento, `ios/project.yml` o xcodegen.
   `bash ios/instalar.sh --abrir` empacota o painel, compila e instala no iPhone conectado.
-  Fase 6, cabo: `Cabo.swift`, `Quadros.swift` e `Soquete.swift` existem nos dois pacotes (espelhos, com quadro de
-  ouro igual nos testes). No Mac, `PortaDoCabo` abre a conexão pelo usbmuxd (`Usbmux.swift`) e o `DeckServidor` a liga. O `Deck.app` (`mac/App`) liga as duas portas sozinho (`ModeloApp.ligarNativo`), mostra o pedido de
-  pareamento por Bluetooth e o app nativo em Conectar iPhone, e grava o log em `~/Library/Logs/Deck/deck.log`.
-  Prova no iPhone: `docs/provas/fase-6-cabo.md`.
-  Fase 7, Bluetooth: `Enlace.swift` (fio de bytes e os 6 dígitos), `EnlaceSeguro.swift` (aperto de mão cifrado, só onde há
-  CryptoKit) e `VazaoBluetooth.swift` existem nos dois pacotes (espelhos). No Mac, `PortaDoBluetooth.ligar` anuncia o serviço
-  e atende cada iPhone. No iPhone, `GerenteBluetooth` pareia e reconecta, e a `Casca` escolhe cabo ou Bluetooth. Sentido
-  invertido (12/11/2026): o iPhone também anuncia (`RadioPeriferico.swift`) e o Mac conecta como central (`BluetoothCentral.swift`).
-  Prova no iPhone: `docs/provas/fase-7-bluetooth.md`.
-  Fase 8, instalar e renovar: `./build.sh` gera `dist/Deck-1.2.dmg`, `./instalar-iphone.sh` faz a primeira instalação no iPhone e o
-  `Deck.app` renova o app a cada 5 dias (`mac/Nucleo/Renovacao.swift`, `mac/App/Modelo/ModeloRenovacao.swift`).
-  Prova no iPhone: `docs/provas/fase-8-instalar-e-renovar.md`.
-- `painel/`: a página do iPhone. Fase 4, PWA: `manifest.webmanifest` e `icones/pwa/`, `sw.js` (só a casca em cache, a API nunca), `pwa.js`
-  (registro do service worker, Wake Lock e deslocamento contra queima de tela) e `pareamento.js` (certificado pelo QR e código de 6
-  dígitos). Quem carrega arquivo novo no `index.html` tem que pô-lo na lista `ESSENCIAIS` do `sw.js` (o `pwa.teste.mjs` cobra).
+  Fase 6 (cabo, usbmux), fase 7 (Bluetooth, nos dois sentidos) e fase 8 (`./build.sh`, `./instalar-iphone.sh`, renovação a cada 5 dias):
+  arquivos, nomes e provas em `.claude/references/arquitetura.md`.
+- `painel/` é também PWA (`sw.js`, `pwa.js`, `pareamento.js`). Quem carrega arquivo novo no `index.html` tem que pô-lo na lista `ESSENCIAIS` do `sw.js` (o `pwa.teste.mjs` cobra).
   Auditor: `node ~/.claude/skills/tatile/modulos/pwa/scripts/auditar.mjs painel` (0 erros). Prova no iPhone: `docs/provas/fase-4-pwa.md`.
-- `helpers/whatsapp/`: ajudante em Go (whatsmeow, MPL-2.0) do WhatsApp por QR, só leitura, desligado por padrão
-  (`whatsapp.origem` = `qr`, SPEC 13 item 35). `helpers/whatsapp/build.sh` gera o binário universal, o `build.sh` e o
-  `scripts/bancada.sh` o põem em `Contents/Helpers`. No núcleo, `mac/Nucleo/Fontes/WhatsAppQR.swift` (`PonteWhatsAppQR`)
-  o abre e lê as linhas de JSON. Testes: `go test` em `helpers/whatsapp` e `mac/Testes/FontesWhatsAppQRTestes.swift`.
-  Prova com QR de verdade: `scripts/whatsapp-qr-prova.sh`.
+- `helpers/whatsapp/`: ajudante em Go (whatsmeow) do WhatsApp por QR, só leitura, desligado por padrão
+  (`whatsapp.origem` = `qr`, SPEC 13 item 35). Build, testes e prova com QR: `.claude/references/arquitetura.md`.
 - Regra do produto: **o Mac configura, o iPhone mostra** (ver `.claude/rules/01-invariants.md`).
 
 ### Deck Bancada
 
-Variante do app do Mac para testar telas sem tocar no Deck instalado (`mac/Nucleo/Variante.swift`, SPEC 13.31). Bundle
-`com.leonardorejani.deck.bancada`, dados em `Application Support/Deck Bancada`, porta 4791, log e Chaveiro próprios, sem cabo,
-Bluetooth, renovação nem rede (só loopback). `scripts/bancada.sh` compila a worktree atual e instala em
-`~/Applications/Deck Bancada.app` sem abrir. Primeira abertura copia a config do Deck real (só leitura).
+Variante do app do Mac para testar telas sem tocar no Deck instalado (`mac/Nucleo/Variante.swift`, SPEC 13.31). Instala com
+`scripts/bancada.sh` em `~/Applications/Deck Bancada.app` sem abrir, usa porta 4791 e só loopback. Detalhes (bundle, pastas, log): `.claude/references/arquitetura.md`.
 Tudo que for do dono (pasta, log, Chaveiro, porta) tem que passar por `Variante.atual`, nunca por caminho fixo.
 
 ### Como rodar e verificar
